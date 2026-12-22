@@ -1,0 +1,16 @@
+{
+  "name": "reclaim-sol-rpc",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "dry-run": "wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^6.0.2",
+    "wrangler": "^4.176.2"
+  }
+}

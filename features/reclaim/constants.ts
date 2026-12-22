@@ -1,0 +1,28 @@
+export const LAMPORTS_PER_SOL = 1_000_000_000n;
+
+export const TOKEN_PROGRAM_ID = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+export const TOKEN_2022_PROGRAM_ID = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+export const WSOL_MINT = "So11111111111111111111111111111111111111112";
+
+export const TOKEN_PROGRAMS = [
+  { id: TOKEN_PROGRAM_ID, label: "SPL Token" },
+  { id: TOKEN_2022_PROGRAM_ID, label: "Token-2022" },
+] as const;
+
+export const TARGET_TX_BYTES = 1_000;
+export const MAX_TX_BYTES = 1_232;
+export const MAX_COMPUTE_UNITS = 1_400_000;
+export const MIN_COMPUTE_UNITS = 20_000;
+export const PREVIEW_COMPUTE_LIMIT = 200_000;
+export const PREVIEW_PRIORITY_FEE_MICROLAMPORTS = 1_000;
+export const MIN_PRIORITY_FEE_MICROLAMPORTS = 1_000;
+export const MAX_PRIORITY_FEE_MICROLAMPORTS = 100_000;
+export const DEFAULT_PRIORITY_FEE_MICROLAMPORTS = 1_000;
+
+export const BASE_NETWORK_FEE_LAMPORTS = 5_000n;
+export const MIN_RECOMMENDED_SOL_FOR_FEES = 5_000_000n;
+
+export const CONFIRMATION_POLL_INTERVAL_MS = 2_000;
+export const CONFIRMATION_TIMEOUT_MS = 90_000;
+export const MAX_HISTORY_ENTRIES = 25;
+export const SOLSCAN_TX_URL = "https://solscan.io/tx/";

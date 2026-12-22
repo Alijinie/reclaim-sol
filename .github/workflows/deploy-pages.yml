@@ -1,0 +1,62 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_RPC_PROXY_URL: ${{ vars.NEXT_PUBLIC_RPC_PROXY_URL || 'https://reclaim-sol-rpc.sbagambisa.workers.dev/rpc' }}
+          NEXT_PUBLIC_TREASURY_ADDRESS: ${{ vars.NEXT_PUBLIC_TREASURY_ADDRESS || '8kBBDbjRqwfg6BtsPtERt1vfoS9wMZZGshKY2YWKH6FS' }}
+          NEXT_PUBLIC_FEE_BPS: ${{ vars.NEXT_PUBLIC_FEE_BPS || '500' }}
+          NEXT_PUBLIC_SOLANA_CLUSTER: ${{ vars.NEXT_PUBLIC_SOLANA_CLUSTER || 'mainnet-beta' }}
+          NEXT_PUBLIC_ALIEN_PROVIDER_ADDRESS: ${{ vars.NEXT_PUBLIC_ALIEN_PROVIDER_ADDRESS || '0000000e0400000000001eef4e638ec8' }}
+          NEXT_PUBLIC_MINIAPP_DEEPLINK: ${{ vars.NEXT_PUBLIC_MINIAPP_DEEPLINK || 'https://alien.app/miniapp/reclaim-sol' }}
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./out
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

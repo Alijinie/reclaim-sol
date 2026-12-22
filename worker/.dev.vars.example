@@ -1,0 +1,2 @@
+HELIUS_RPC_URL=https://mainnet.helius-rpc.com/?api-key=replace-with-your-rotated-key
+ALLOWED_ORIGINS=http://localhost:3000,https://alijinie.github.io

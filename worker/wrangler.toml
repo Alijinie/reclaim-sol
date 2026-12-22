@@ -1,0 +1,8 @@
+name = "reclaim-sol-rpc"
+account_id = "e54bea1ba3ba55326c16f9784675f0a1"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://alijinie.github.io"

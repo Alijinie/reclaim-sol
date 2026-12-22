@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Reclaim SOL">
+  <defs>
+    <linearGradient id="bg" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0A3B2B"/>
+      <stop offset="0.55" stop-color="#0C6248"/>
+      <stop offset="1" stop-color="#0F7C5A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(402 92) rotate(132) scale(300)">
+      <stop offset="0" stop-color="#D6FF9D" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#D6FF9D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="112" y1="108" x2="404" y2="408" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E7FFC0"/>
+      <stop offset="1" stop-color="#B4EC6B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+
+  <circle cx="256" cy="256" r="152" fill="none" stroke="url(#ring)" stroke-width="26" stroke-linecap="round" stroke-dasharray="760 195" transform="rotate(-58 256 256)"/>
+  <circle cx="256" cy="256" r="106" fill="#072A1F" fill-opacity="0.42"/>
+
+  <path d="M182 330L328 184" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round"/>
+  <path d="M248 180H332V264" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <circle cx="124" cy="370" r="13" fill="#D6FF9D"/>
+</svg>
