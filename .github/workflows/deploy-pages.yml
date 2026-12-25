@@ -39,7 +39,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_RPC_PROXY_URL: ${{ vars.NEXT_PUBLIC_RPC_PROXY_URL || 'https://reclaim-sol-rpc.sbagambisa.workers.dev/rpc' }}
-          NEXT_PUBLIC_TREASURY_ADDRESS: ${{ vars.NEXT_PUBLIC_TREASURY_ADDRESS || '8kBBDbjRqwfg6BtsPtERt1vfoS9wMZZGshKY2YWKH6FS' }}
+          NEXT_PUBLIC_TREASURY_ADDRESS: ${{ vars.NEXT_PUBLIC_TREASURY_ADDRESS || 'FtL6v99sDn627cB7GUzg5Xke7SdawmSw8ELErxKYXWBb' }}
           NEXT_PUBLIC_FEE_BPS: ${{ vars.NEXT_PUBLIC_FEE_BPS || '500' }}
           NEXT_PUBLIC_SOLANA_CLUSTER: ${{ vars.NEXT_PUBLIC_SOLANA_CLUSTER || 'mainnet-beta' }}
           NEXT_PUBLIC_ALIEN_PROVIDER_ADDRESS: ${{ vars.NEXT_PUBLIC_ALIEN_PROVIDER_ADDRESS || '0000000e0400000000001eef4e638ec8' }}

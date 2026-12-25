@@ -1,7 +1,7 @@
 import bs58 from "bs58";
 
 export const DEFAULT_TREASURY_ADDRESS =
-  "8kBBDbjRqwfg6BtsPtERt1vfoS9wMZZGshKY2YWKH6FS";
+  "FtL6v99sDn627cB7GUzg5Xke7SdawmSw8ELErxKYXWBb";
 export const DEFAULT_FEE_BPS = 500;
 export const DEFAULT_CLUSTER = "mainnet-beta";
 export const DEFAULT_PROVIDER_ADDRESS = "0000000e0400000000001eef4e638ec8";
