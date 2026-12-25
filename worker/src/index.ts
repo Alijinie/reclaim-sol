@@ -220,7 +220,8 @@ async function handleRpc(
     );
   }
 
-  if (!env.HELIUS_RPC_URL) {
+  const upstreamUrl = env.HELIUS_RPC_URL?.trim();
+  if (!upstreamUrl) {
     return rpcError(
       500,
       id,
@@ -230,9 +231,31 @@ async function handleRpc(
     );
   }
 
+  try {
+    const parsedUpstream = new URL(upstreamUrl);
+    if (
+      parsedUpstream.protocol !== "https:" &&
+      parsedUpstream.protocol !== "http:"
+    ) {
+      throw new Error("Invalid protocol");
+    }
+  } catch {
+    console.error("RPC proxy HELIUS_RPC_URL is not a valid HTTP(S) URL");
+    return rpcError(
+      500,
+      id,
+      -32603,
+      "The RPC proxy isn't configured.",
+      cors,
+    );
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+
   let upstream: Response;
   try {
-    upstream = await fetch(env.HELIUS_RPC_URL, {
+    upstream = await fetch(upstreamUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -241,14 +264,20 @@ async function handleRpc(
         method,
         params,
       }),
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      signal: controller.signal,
     });
   } catch (error) {
     const timedOut =
       error instanceof Error &&
       (error.name === "TimeoutError" || error.name === "AbortError");
     if (!timedOut) {
-      console.error("RPC proxy upstream request failed");
+      const reason =
+        error instanceof Error
+          ? `${error.name}: ${error.message
+              .replace(/https?:\/\/\S+/gi, "[redacted-url]")
+              .replace(/api[-_]?key=[^&\s]+/gi, "api-key=[redacted]")}`
+          : "unknown error";
+      console.error(`RPC proxy upstream request failed (${reason})`);
     }
     return rpcError(
       timedOut ? 504 : 502,
@@ -259,6 +288,8 @@ async function handleRpc(
         : "The RPC provider is unreachable. Try again.",
       cors,
     );
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (!upstream.ok) {
@@ -329,9 +360,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   const originAllowed = originHeader !== null && allowedOrigins.has(originHeader);
 
   if (originHeader !== null && !originAllowed) {
-    return new Response("Origin not allowed", {
-      status: 403,
-      headers: { "content-type": "text/plain; charset=utf-8" },
+    return jsonResponse({ error: "Origin not allowed" }, 403, {
+      vary: "Origin",
+      "x-content-type-options": "nosniff",
     });
   }
 

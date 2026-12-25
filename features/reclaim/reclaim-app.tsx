@@ -167,6 +167,7 @@ function ReclaimWorkspace() {
         if (requestId !== scanRequestRef.current) return;
 
         setScan(data);
+        setScanError(null);
         setSelected((previous) => {
           const next = new Set<string>();
           if (mode === "initial") {

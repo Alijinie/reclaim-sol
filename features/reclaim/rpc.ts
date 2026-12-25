@@ -50,6 +50,13 @@ function sanitizeProxyMessage(message: string): string {
     return "Too many RPC requests right now. Wait a moment and try again.";
   }
   if (
+    normalized.includes("method") ||
+    normalized.includes("not supported") ||
+    normalized.includes("not available")
+  ) {
+    return "The RPC service doesn't support this request.";
+  }
+  if (
     normalized.includes("origin") ||
     normalized.includes("not allowed")
   ) {
@@ -58,20 +65,38 @@ function sanitizeProxyMessage(message: string): string {
   if (normalized.includes("too large")) {
     return "The RPC request was too large.";
   }
-  if (
-    normalized.includes("method") ||
-    normalized.includes("not supported") ||
-    normalized.includes("not available")
-  ) {
-    return "The RPC service doesn't support this request.";
-  }
   if (normalized.includes("timeout") || normalized.includes("timed out")) {
     return "The RPC service took too long to respond. Try again.";
+  }
+  if (normalized.includes("unreachable")) {
+    return "The RPC provider is currently unreachable. Try again in a moment.";
   }
   if (normalized.includes("configured")) {
     return "The RPC service isn't configured.";
   }
 
+  return "The RPC service returned an error. Try again.";
+}
+
+function getHttpErrorMessage(
+  status: number,
+  rpcError: JsonRpcErrorShape | null,
+): string {
+  if (typeof rpcError?.message === "string") {
+    return sanitizeProxyMessage(rpcError.message);
+  }
+  if (status === 429) {
+    return "Too many RPC requests right now. Wait a moment and try again.";
+  }
+  if (status === 403) {
+    return "This app isn't allowed to use the RPC service from this address.";
+  }
+  if (status === 502) {
+    return "The RPC provider is currently unreachable. Try again in a moment.";
+  }
+  if (status === 504) {
+    return "The RPC service took too long to respond. Try again.";
+  }
   return "The RPC service returned an error. Try again.";
 }
 
@@ -127,13 +152,7 @@ export async function rpcCall<T>(
   const rpcError = getErrorShape(payload);
 
   if (!response.ok) {
-    const message =
-      typeof rpcError?.message === "string"
-        ? sanitizeProxyMessage(rpcError.message)
-        : response.status === 429
-          ? "Too many RPC requests right now. Wait a moment and try again."
-          : "The RPC service returned an error. Try again.";
-    throw new RpcProxyError(message, {
+    throw new RpcProxyError(getHttpErrorMessage(response.status, rpcError), {
       kind: "http",
       status: response.status,
       code: typeof rpcError?.code === "number" ? rpcError.code : undefined,
@@ -170,13 +189,35 @@ export function createRpcConnection(): Connection {
 
   const proxyFetch: FetchFn = async (_input, init) => {
     const body = typeof init?.body === "string" ? init.body : "";
-    return fetch(proxyUrl, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body,
-      signal: init?.signal ?? undefined,
-      cache: "no-store",
-    });
+    let response: Response;
+    try {
+      response = await fetch(proxyUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+        signal: init?.signal ?? undefined,
+        cache: "no-store",
+      });
+    } catch (error) {
+      if (isAbortError(error)) throw error;
+      throw new RpcProxyError(
+        "Couldn't reach the RPC service. Check your connection and try again.",
+        { kind: "network", cause: error },
+      );
+    }
+
+    if (!response.ok && response.status !== 429) {
+      const text = await response.text();
+      const payload = parseResponseBody(text);
+      const rpcError = getErrorShape(payload);
+      throw new RpcProxyError(getHttpErrorMessage(response.status, rpcError), {
+        kind: "http",
+        status: response.status,
+        code: typeof rpcError?.code === "number" ? rpcError.code : undefined,
+      });
+    }
+
+    return response;
   };
 
   return new Connection("https://rpc.reclaim-sol.invalid", {
@@ -209,6 +250,15 @@ export function toUserMessage(error: unknown, context: "scan" | "run"): string {
   }
   if (normalized.includes("403") || normalized.includes("not allowed")) {
     return "This app isn't allowed to use the RPC service from this address.";
+  }
+  if (normalized.includes("504") || normalized.includes("timed out") || normalized.includes("timeout")) {
+    return "The RPC service took too long to respond. Try again.";
+  }
+  if (normalized.includes("502") || normalized.includes("unreachable")) {
+    return "The RPC provider is currently unreachable. Try again in a moment.";
+  }
+  if (normalized.includes("configured")) {
+    return "The RPC service isn't configured.";
   }
   if (normalized.includes("failed to get token accounts")) {
     return "Solana couldn't load your token accounts. Try again.";
